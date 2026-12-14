@@ -170,6 +170,91 @@ ORDER BY s.Supplier_Name ASC;
 GO
 
 
+--Furniture
+
+INSERT INTO furniture
+VALUES ('Mahogny Wooden Table','Dining_Room',2999.00,50,1),
+('Mahogny wood Chair','General',850.00 , 200 , 1 ),
+('Birch wood Bed Frame King Size','Bedroom',25000.00,30,2),
+('Birch wood Desk Drawer','Bedroom',2500.00,90,2),
+('Dark wood sofa','Living_Room',8999.99,40,3),
+('Dark wood Bookshelve', 'storage/shelving', 4592.00, 52, 3)
+GO
+SELECT * FROM furniture;
+
+------------------
+
+SELECT f.Furniture_Name FurName, f.Price as furPrice, f.SUPPLIER_ID AS supID
+FROM furniture as f
+WHERE f.Category IN ('Bedroom') AND f.Quantity >= 30
+ORDER BY furPrice ASC
+GO
+SELECT f.Furniture_Name, f.Price
+FROM furniture as f
+WHERE f.Price > (SELECT AVG(Price) FROM furniture)
+ORDER BY Price DESC
+GO 
+SELECT f.Furniture_Name, f.Category
+FROM furniture as f
+WHERE f.Quantity BETWEEN 50 AND 200 AND f.Furniture_Name LIKE ('%Mahogny%')
+GO
+---------------------------
+
+SELECT * FROM furniture;
+SELECT f.Furniture_Name, f.Price, S.Supplier_Name
+FROM furniture AS f
+INNER JOIN Suppliers as S ON
+f.SUPPLIER_ID = S.ID
+GO
+SELECT f.Furniture_Name, f.Category, PF.project_id
+FROM furniture AS f
+LEFT JOIN project_furniture AS PF ON
+f.ID = PF.furniture_id
+GO
+SELECT f.Furniture_Name, f.Quantity, S.Supplier_Name
+FROM furniture AS f
+RIGHT JOIN Suppliers as S ON
+f.SUPPLIER_ID = S.ID
+GO
+SELECT f.Furniture_Name, f.Category, f.Price, PF.furniture_id, p.project_status
+FROM furniture AS f
+FULL OUTER JOIN project_furniture AS PF ON
+f.ID = PF.furniture_id 
+FULL OUTER JOIN project AS p ON
+PF.project_id = p.id
+GO
+--------------------
+SELECT 
+    Category,
+    COUNT(*)      AS TotalItems,
+    SUM(Quantity) AS TotalStock,
+    AVG(Price)    AS AvgPrice,
+    MAX(Price)    AS HighestPrice,
+    MIN(Price)    AS LowestPrice
+FROM furniture
+GROUP BY Category
+HAVING AVG(Price) > 1000;
+-----------------------------
+GO
+CREATE VIEW vw_expensiveFurn AS
+SELECT Furniture_Name, Price
+FROM furniture
+WHERE Price > 10000
+GO
+CREATE VIEW vw_SupsNFurns AS
+SELECT Furniture_Name, Price
+FROM furniture
+LEFT JOIN Suppliers AS s ON
+furniture.SUPPLIER_ID = s.ID
+GO
+SELECT * FROM vw_SupsNFurns
+WHERE Price > 1000
+GO
+SELECT * FROM vw_expensiveFurn;
+DROP VIEW vw_expensiveFurn
+GO
+
+
 INSERT INTO project (name_project, project_type, startdate, end_date, Budget, project_status, client_id)
 VALUES
     ('Villa Living Room Redesign', 'Interior Design', '2026-01-10', '2026-03-10', 150000.000, 'Completed',   1),
