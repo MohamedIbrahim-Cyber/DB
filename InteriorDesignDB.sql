@@ -97,7 +97,6 @@ CREATE TABLE quotes (
 		Quantity INT NOT NULL CONSTRAINT CK_Quantity CHECK (Quantity >=0),
 		SUPPLIER_ID INT NOT NULL CONSTRAINT FK_furniture_Suppliers_CONST REFERENCES Suppliers(ID) ON DELETE CASCADE ON UPDATE CASCADE
 	);
-
 	CREATE TABLE project_designer
 	(
 		project_id int NOT NULL,
@@ -105,14 +104,15 @@ CREATE TABLE quotes (
 		CONSTRAINT PK_project_designer PRIMARY KEY(project_id,designer_id),
 		CONSTRAINT FK1_project_id_const FOREIGN KEY(project_id) REFERENCES project(id),
 		CONSTRAINT FK_designer_id_const FOREIGN KEY(designer_id) REFERENCES designers(ID)
-    
 	);
 
 	CREATE TABLE project_furniture
 	(
-	   project_id int NOT NULL,
-	   furniture_id int NOT NULL,
-	   CONSTRAINT PK_project_furniture PRIMARY KEY(project_id,furniture_id),
-	   CONSTRAINT FK2_project_id_const FOREIGN KEY(project_id) REFERENCES project(id),
-	   CONSTRAINT FK_furniture_id_const FOREIGN KEY(furniture_id) REFERENCES furniture(ID) 
+		project_id    INT NOT NULL,
+		furniture_id  INT NOT NULL,
+		Quantity_Used INT NOT NULL DEFAULT 1,
+		CONSTRAINT PK_project_furniture  PRIMARY KEY (project_id, furniture_id),
+		CONSTRAINT FK2_project_id_const  FOREIGN KEY (project_id)   REFERENCES project(id),
+		CONSTRAINT FK_furniture_id_const FOREIGN KEY (furniture_id) REFERENCES furniture(ID)
 	);
+
